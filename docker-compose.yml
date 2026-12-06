@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: SupplyTrace_dev_2026
+      POSTGRES_DB: supplytrace_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  core-api:
+    build: ./services/core-api
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/supplytrace_dev
+      - DB_PASSWORD=SupplyTrace_dev_2026
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+
+  genealogy:
+    build: ./services/genealogy
+    environment:
+      - DB_PASSWORD=SupplyTrace_dev_2026
+    ports:
+      - "8084:8084"
+    depends_on:
+      - db
+
+  gateway:
+    build: ./services/gateway
+    ports:
+      - "8081:8081"
+
+  analytics:
+    build: ./services/analytics
+    environment:
+      - DB_CONN=postgresql://postgres:SupplyTrace_dev_2026@db:5432/supplytrace_dev
+    ports:
+      - "8082:8082"
+    depends_on:
+      - db
+
+volumes:
+  pgdata:
